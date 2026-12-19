@@ -8,7 +8,8 @@ function formatTime(ms) {
 
 function formatDay(ms) {
   return new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short' })
-    .format(ms);
+    .format(ms)
+    .replace(',', '');
 }
 
 export function formatWhen(ms) {
