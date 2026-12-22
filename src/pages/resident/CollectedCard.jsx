@@ -3,14 +3,7 @@ import ParcelBox from '../../components/ParcelBox.jsx';
 import { sizeName } from '../../data/building.js';
 import { formatDuration, formatWhen } from '../../data/format.js';
 import { expiryOf } from '../../data/messages.js';
-
-function waitedText(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 60) {
-    return 'less than a minute';
-  }
-
-  return formatDuration(seconds);
-}
+import { waitedText } from './TakeParcel.jsx';
 
 export default function CollectedCard({ parcel, index }) {
   const events = parcel.events ?? [];
