@@ -1,8 +1,8 @@
-
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import Locker from '../../components/Locker.jsx';
+import ParcelNotebook from '../../components/ParcelNotebook.jsx';
 import Problem from '../../components/Problem.jsx';
 import SectionTabs from '../../components/SectionTabs.jsx';
 import { api } from '../../api.js';
@@ -37,7 +37,7 @@ function Segmented({ label, options, value, onChange }) {
  * It closes by ✕, Esc or a click outside. While it is open,
  * focus sits on ✕, and it goes back where it was after.
  */
-function DoorDrawer({ tower, no, onClose }) {
+function DoorDrawer({ tower, no, onClose, onOpenRecord }) {
   const { now } = useLocker();
   const closeRef = useRef(null);
 
@@ -110,43 +110,53 @@ function DoorDrawer({ tower, no, onClose }) {
             </div>
 
             {door.state === 'holding' ? (
-              <dl className="facts">
-                <div>
-                  <dt>Holding</dt>
-                  <dd className="mono">{door.parcelId}</dd>
-                </div>
-
-                <div>
-                  <dt>For</dt>
-                  <dd>
-                    Flat {door.flat} · {residentOf(door.flat)?.name}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Waiting</dt>
-                  <dd className="mono">
-                    {formatDuration(door.dwellSeconds)}
-                  </dd>
-                </div>
-
-                {expiry !== null && (
+              <>
+                <dl className="facts">
                   <div>
-                    <dt>Code</dt>
+                    <dt>Holding</dt>
+                    <dd className="mono">{door.parcelId}</dd>
+                  </div>
+
+                  <div>
+                    <dt>For</dt>
                     <dd>
-                      {expired ? (
-                        <span className="pill pill-danger">
-                          Expired {formatWhen(expiry)}
-                        </span>
-                      ) : (
-                        <span className="pill pill-ok">
-                          Valid until {formatWhen(expiry)}
-                        </span>
-                      )}
+                      Flat {door.flat} · {residentOf(door.flat)?.name}
                     </dd>
                   </div>
-                )}
-              </dl>
+
+                  <div>
+                    <dt>Waiting</dt>
+                    <dd className="mono">
+                      {formatDuration(door.dwellSeconds)}
+                    </dd>
+                  </div>
+
+                  {expiry !== null && (
+                    <div>
+                      <dt>Code</dt>
+                      <dd>
+                        {expired ? (
+                          <span className="pill pill-danger">
+                            Expired {formatWhen(expiry)}
+                          </span>
+                        ) : (
+                          <span className="pill pill-ok">
+                            Valid until {formatWhen(expiry)}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+
+                <button
+                  type="button"
+                  className="btn btn-primary btn-block"
+                  onClick={() => onOpenRecord(door.parcelId)}
+                >
+                  Open the parcel's notebook <Icon name="arrow" size={16} />
+                </button>
+              </>
             ) : (
               <p className="drawer-empty">
                 Free. Nothing is inside, so the next {sizeName(door.size).toLowerCase()} parcel can go here.
@@ -187,6 +197,7 @@ export default function Wall() {
   const { now } = useLocker();
   const [params, setParams] = useSearchParams();
   const [selectedNo, setSelectedNo] = useState(null);
+  const [recordId, setRecordId] = useState(null);
   const [findText, setFindText] = useState('');
 
   const tower = params.get('tower') ?? 'A';
@@ -435,6 +446,18 @@ export default function Wall() {
           tower={tower}
           no={selectedNo}
           onClose={() => setSelectedNo(null)}
+          onOpenRecord={(parcelId) => {
+            setSelectedNo(null);
+            setRecordId(parcelId);
+          }}
+        />
+      )}
+
+      {recordId && (
+        <ParcelNotebook
+          key={recordId}
+          id={recordId}
+          onClose={() => setRecordId(null)}
         />
       )}
     </div>
